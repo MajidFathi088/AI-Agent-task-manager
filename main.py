@@ -18,10 +18,11 @@ gemini_token = os.getenv('GEMINI_API_KEY')
 todoist_api = TodoistAPI(todoist_token)
 
 @tool
-def add_task(task):
+def add_task(task, detail=None):
     """Add a new task to the list.
     Use it when the user wants to add a new task"""
-    todoist_api.add_task(content=task)
+    todoist_api.add_task(content=task,
+                         description=detail,)
 
 tools = [add_task]
 
@@ -32,7 +33,7 @@ llm = ChatGoogleGenerativeAI(
 )
 
 system_prompt = "You will help the user add tasks."
-user_input = "add me a task to go to the gym"
+user_input = "add me a task to go to the gym to gain som strength"
 
 prompt = ChatPromptTemplate([
     ("system", system_prompt),
