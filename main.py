@@ -8,18 +8,20 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain.tools import tool
 from langchain.agents import create_openai_tools_agent, AgentExecutor
 from pydantic_core.core_schema import model_field
+from todoist_api_python.api import TodoistAPI
 
 load_dotenv()
 
 todoist_token = os.getenv('TODOIST_API_KEY')
 gemini_token = os.getenv('GEMINI_API_KEY')
 
+todoist_api = TodoistAPI(todoist_token)
+
 @tool
 def add_task(task):
     """Add a new task to the list.
     Use it when the user wants to add a new task"""
-    print(task)
-    print('Task added')
+    todoist_api.add_task(content=task)
 
 tools = [add_task]
 
