@@ -24,7 +24,18 @@ def add_task(task, detail=None):
     todoist_api.add_task(content=task,
                          description=detail,)
 
-tools = [add_task]
+@tool
+def show_tasks():
+    """Show all tasks.
+    Use it when the user wants to see all tasks"""
+    result_paginator = todoist_api.get_tasks()
+    tasks = []
+    for task_list in result_paginator:
+        for task in task_list:
+            tasks.append(task.content)
+    return tasks
+
+tools = [add_task, show_tasks]
 
 llm = ChatGoogleGenerativeAI(
     model='gemini-2.5-flash',
@@ -32,12 +43,12 @@ llm = ChatGoogleGenerativeAI(
     temperature=0.3
 )
 
-system_prompt = "You will help the user add tasks."
-user_input = "add me a task to go to the gym to gain som strength"
+system_prompt = "You will help the users add tasks and show them all the tasks. Do it in a user friendly way."
 
 prompt = ChatPromptTemplate([
     ("system", system_prompt),
-    ("user", user_input),
+    MessagesPlaceholder("history"),
+    ("user", "{input}"),
     (MessagesPlaceholder("agent_scratchpad"))
 ])
 
@@ -46,7 +57,10 @@ prompt = ChatPromptTemplate([
 agent = create_openai_tools_agent(llm, tools, prompt)
 agent_executor = AgentExecutor(agent=agent, tools=tools, verbose=True)
 
-#response = chain.invoke({"input": user_input})
-response = agent_executor.invoke({"input": user_input})
-
-print(response['output'])
+history = []
+while True:
+    user_input = input("You: ")
+    response = agent_executor.invoke({"input": user_input, "history": history})
+    print(response['output'])
+    history.append(HumanMessage(content=user_input))
+    history.append(AIMessage(content=response['output']))
